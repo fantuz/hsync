@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HSYNC · Project guide · fantuz</title>
+<meta name="description" content="A guide to self-hosted file sync with HSYNC. Choose peer-to-peer or server mode, try a test folder and find the client, desktop, server and shared library documentation.">
+<style>
+:root{--ink:#1c1c1b;--muted:#555650;--line:#cbc9c2;--blue:#8ecaff;--paper:#f7f6f0}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 'Helvetica Neue',Arial,sans-serif}
+header,main,footer{width:min(90%,1220px);margin:auto}
+header,footer,.links,.modes,.repo{display:flex;align-items:center;justify-content:space-between}
+header{height:78px;border-bottom:1px solid var(--ink);font-size:15px}
+a{color:inherit;text-decoration:none;font-weight:600}
+a:hover{text-decoration:underline;text-underline-offset:4px}
+a:focus-visible{outline:3px solid #2158ac;outline-offset:5px}
+.back{display:flex;align-items:center;gap:12px}
+.back svg{width:20px;height:20px}
+.external:after{content:' ↗';white-space:pre}
+.intro,.section{display:grid;grid-template-columns:5fr 6fr;align-items:center;gap:6%;padding:48px 0}
+.eyebrow,.num{font:13px/1.4 Consolas,'Courier New',monospace;letter-spacing:.065em;text-transform:uppercase}
+.eyebrow{display:flex;gap:10px;align-items:center}
+.eyebrow:before{content:'';display:block;width:11px;height:11px;background:var(--blue);border-radius:50%}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(72px,8vw,116px);line-height:1;letter-spacing:-.058em;margin:12px 0 18px -.055em}
+h1 span{color:#338bd8}
+p{color:var(--muted);letter-spacing:-.012em}
+.intro p{font-size:clamp(18px,1.45vw,22px);line-height:1.42;max-width:39ch}
+.links{flex-wrap:wrap;justify-content:start;gap:10px 23px;margin-top:23px;font-size:15px}
+.start{display:inline-flex;align-items:center;gap:22px;color:var(--paper);background:var(--ink);border-radius:50px;padding:12px 20px}
+.start:hover{background:#235e92;text-decoration:none}
+#sync-art{display:block;width:100%;border-radius:9px}
+.section{border-top:1px solid var(--ink);align-items:start;padding:34px 0 44px}
+h2{font-size:clamp(30px,3.2vw,46px);line-height:1.05;letter-spacing:-.05em;max-width:16ch}
+h3{font-size:23px;line-height:1.14;letter-spacing:-.037em}
+.modes{gap:28px;align-items:stretch;grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr}
+.modes article{background:#e4eff8;border-radius:10px;padding:24px 28px;display:flex;flex-direction:column;gap:12px}
+.modes article+article{background:#e9e8df}
+.modes p{color:#383934;margin-bottom:6px;max-width:52ch}
+.modes a{font-size:15px;align-self:start;margin-top:auto}
+#modes{display:block}
+#modes h2{max-width:none;margin-bottom:25px}
+.diagram{width:116px;height:36px;margin-bottom:5px}
+.num{font-size:15px;color:#266392}
+ol{margin:0;padding:0;list-style:none}
+li{display:grid;grid-template-columns:32px 1fr;align-items:baseline;gap:12px}
+li+li{margin-top:22px}
+li h3{font-size:20px;margin-bottom:4px}
+li a{text-decoration:underline;text-underline-offset:3px;text-decoration-color:#8b918f;color:var(--ink)}
+li a:hover{text-decoration-color:var(--ink)}
+.repo{display:grid;grid-template-columns:107px 1fr 24px;gap:15px;padding:17px 0;font-size:18px;letter-spacing:-.02em}
+.repo:first-child{padding-top:0}
+.repo+.repo{border-top:1px solid var(--line)}
+.repo span{font-size:16px;font-weight:400;color:var(--muted);letter-spacing:-.01em}
+.repo:after{content:'↗';font-size:22px;line-height:1}
+.repo:hover{text-decoration:none;color:#205d94}
+footer{font-size:14px;border-top:1px solid var(--ink);padding:22px 0 34px;flex-wrap:wrap;gap:12px}
+@media(max-width:880px){
+ .intro,.section{grid-template-columns:1fr;gap:28px;padding:32px 0}
+ .intro p{max-width:52ch}
+ h2{max-width:none}
+ .modes{gap:16px}
+ .modes article{padding:20px}
+}
+@media(max-width:620px){
+ header{height:64px;font-size:14px}
+ .back{gap:7px}
+ .modes{grid-template-columns:1fr}
+ .repo{grid-template-columns:1fr 22px;gap:3px}
+ .repo span{grid-row:2;grid-column:1}
+ .repo:after{grid-row:1;grid-column:2}
+ .links{gap:17px;font-size:14px}
+ .start{gap:12px;padding:10px 15px}
+ li{grid-template-columns:24px 1fr;gap:9px}
+}
+</style>
+</head>
+<body>
+<header>
+ <a class="back" href="../"><svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M18 10H2m7-7-7 7 7 7"/></svg>fantuz / Browser Studio</a>
+ <a class="external" href="https://github.com/fantuz/hsync">GitHub</a>
+</header>
+<main>
+ <section class="intro" aria-label="Introduction">
+  <div>
+   <div class="eyebrow">Project guide</div>
+   <h1>HSYNC<span>.</span></h1>
+   <p>Keep a folder in sync across your own computers. HSYNC can transfer files directly between devices or store a shared copy on a server you run.</p>
+   <nav class="links" aria-label="On this page"><a class="start" href="#modes">Choose a setup <span aria-hidden="true">↓</span></a><a href="#docs">Documentation ↓</a></nav>
+  </div>
+  <svg id="sync-art" viewBox="0 0 480 270" aria-hidden="true">
+   <rect width="480" height="270" fill="#8ecaff"/>
+   <g fill="none" stroke="#1c1c1b" stroke-width="3" opacity=".18">
+    <circle cx="240" cy="135" r="141"/><circle cx="240" cy="135" r="151"/><circle cx="240" cy="135" r="161"/>
+    <circle cx="240" cy="135" r="171"/><circle cx="240" cy="135" r="181"/><circle cx="240" cy="135" r="191"/>
+   </g>
+   <g fill="#1c1c1b">
+    <path d="M153 60Q225 5 307 40L312 23L344 72L285 76L298 59Q228 30 166 77Z"/>
+    <path transform="rotate(180 240 135)" d="M153 60Q225 5 307 40L312 23L344 72L285 76L298 59Q228 30 166 77Z"/>
+   </g>
+   <g transform="translate(117 137) rotate(-11)">
+    <path fill="#1c1c1b" d="M-82-50Q-82-60-72-60H-22L-5-42H70Q82-42 82-30V52Q82 62 72 62H-72Q-82 62-82 52Z"/>
+    <rect x="-66" y="-36" width="131" height="82" rx="5" fill="#8ecaff" transform="rotate(-6)"/>
+    <rect x="-65" y="-34" width="134" height="75" rx="5" fill="#fffdf5"/>
+    <path fill="#ff572b" d="M-81-20H-24L-5-33H84Q94-33 92-22L81 52Q79 62 70 62H-72Q-81 62-82 52L-91-10Q-92-20-81-20Z"/>
+    <circle cx="0" cy="15" r="23" fill="#fffdf5"/><path d="M-11 15L-3 23 12 7" stroke="#1c1c1b" stroke-width="6" fill="none"/>
+   </g>
+   <g transform="translate(363 137) rotate(11)">
+    <path fill="#1c1c1b" d="M-82-50Q-82-60-72-60H-22L-5-42H70Q82-42 82-30V52Q82 62 72 62H-72Q-82 62-82 52Z"/>
+    <rect x="-66" y="-36" width="131" height="82" rx="5" fill="#8ecaff" transform="rotate(-6)"/>
+    <rect x="-65" y="-34" width="134" height="75" rx="5" fill="#ff572b"/>
+    <path fill="#fffdf5" d="M-81-20H-24L-5-33H84Q94-33 92-22L81 52Q79 62 70 62H-72Q-81 62-82 52L-91-10Q-92-20-81-20Z"/>
+    <circle cx="0" cy="15" r="23" fill="#1c1c1b"/><path d="M-11 15L-3 23 12 7" stroke="#fffdf5" stroke-width="6" fill="none"/>
+   </g>
+  </svg>
+ </section>
+ <section id="modes" class="section">
+  <h2>Which setup fits?</h2>
+  <div class="modes">
+   <article>
+    <svg class="diagram" aria-hidden="true" viewBox="0 0 116 36"><rect x="1" y="4" width="28" height="28" rx="5" fill="#1c1c1b"/><rect x="87" y="4" width="28" height="28" rx="5" fill="#1c1c1b"/><path d="M37 13H78L72 7M79 23H38L44 29" fill="none" stroke="#1c1c1b" stroke-width="2.5"/></svg>
+    <h3>Peer to peer</h3>
+    <p>Two laptops on the same network can find each other automatically. Run the client on both at the same time to exchange files directly.</p>
+    <a class="external" href="https://github.com/fantuz/hsync-client/blob/main/docs/getting-started-p2p.md">Set up a pair of devices</a>
+   </article>
+   <article>
+    <svg class="diagram" aria-hidden="true" viewBox="0 0 116 36"><rect x="1" y="7" width="22" height="22" rx="4" fill="#1c1c1b"/><rect x="93" y="7" width="22" height="22" rx="4" fill="#1c1c1b"/><path d="M23 18H93" stroke="#1c1c1b" stroke-width="2.5"/><rect x="41" y="1" width="34" height="34" rx="5" fill="#ff572b"/><path d="M48 12H68M48 18H68M48 24H68" stroke="#1c1c1b" stroke-width="2.5"/></svg>
+    <h3>Central server</h3>
+    <p>When devices come online at different times, a server keeps a copy in a named folder called a bucket. Each client can catch up when it reconnects.</p>
+    <a class="external" href="https://github.com/fantuz/hsync-server/blob/main/docs/getting-started.md">Set up a server</a>
+   </article>
+  </div>
+ </section>
+ <section class="section">
+  <h2>Try a first sync</h2>
+  <ol>
+   <li><span class="num">01</span><div><h3>Choose your controls</h3><p>Install <a href="https://github.com/fantuz/hsync-desktop/blob/main/docs/getting-started.md">Desktop</a> for a graphical interface on Windows, macOS or Linux. For scripts and scheduled jobs, use the <a href="https://github.com/fantuz/hsync-client/blob/main/docs/installation.md">command-line client</a>.</p></div></li>
+   <li><span class="num">02</span><div><h3>Connect two empty folders</h3><p>Choose a test folder on each device. Give both clients the same bucket name. For direct transfers, use the same passphrase on both. For a server, follow the <a href="https://github.com/fantuz/hsync-client/blob/main/docs/getting-started-server.md">connection guide</a>.</p></div></li>
+   <li><span class="num">03</span><div><h3>Check the round trip</h3><p>Start two-way sync. Create a text file on one computer, then edit it on the other. Check that the edit comes back. Deletions can travel too, so keep a separate backup of important files.</p></div></li>
+  </ol>
+ </section>
+ <section id="docs" class="section">
+  <h2>Documentation</h2>
+  <div>
+   <a class="repo" href="https://github.com/fantuz/hsync-desktop/blob/main/docs/sync-basics.md">Desktop<span>Start, stop and monitor transfers</span></a>
+   <a class="repo" href="https://github.com/fantuz/hsync-client/blob/main/docs/examples.md">Client<span>Examples for one-way copies and two-way sync</span></a>
+   <a class="repo" href="https://github.com/fantuz/hsync-server">Server<span>Manage accounts, permissions and buckets</span></a>
+   <a class="repo" href="https://github.com/fantuz/hsync-common">Common<span>Shared formats, compression and exclusion rules</span></a>
+  </div>
+ </section>
+</main>
+<footer><p>Guide to the fantuz forks of <a href="https://github.com/albertsdk/hsync">HSYNC by albertsdk</a>.</p><a href="../">Back to Browser Studio ↑</a></footer>
+</body>
+</html>
