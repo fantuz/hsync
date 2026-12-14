@@ -111,12 +111,15 @@ footer{font-size:14px;border-top:1px solid var(--ink);padding:22px 0 34px;flex-w
  .start{gap:12px;padding:10px 15px}
  li{grid-template-columns:24px 1fr;gap:9px}
 }
+.project-links{display:flex;align-items:center;gap:20px;white-space:nowrap}
+.project-links a{display:inline-flex;align-items:center;min-height:40px}
+@media(max-width:460px){header .back span{display:none}.project-links{gap:14px;font-size:14px}}
 </style>
 </head>
 <body>
 <header>
- <a class="back" href="../"><svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M18 10H2m7-7-7 7 7 7"/></svg>fantuz / Browser Studio</a>
- <a class="external" href="https://github.com/fantuz/hsync">GitHub</a>
+ <a class="back" href="../"><svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M18 10H2m7-7-7 7 7 7"/></svg>fantuz<span>/ Browser Studio</span></a>
+ <nav class="project-links" aria-label="Project links"><a class="external" href="https://github.com/fantuz/hsync">GitHub</a><a class="external" href="https://github.com/fantuz" rel="me" aria-label="Follow me on GitHub">Follow me</a></nav>
 </header>
 <main>
  <section class="intro" aria-label="Introduction">
