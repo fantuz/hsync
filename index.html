@@ -14,7 +14,7 @@ header,footer,.links,.modes,.repo{display:flex;align-items:center;justify-conten
 header{height:78px;border-bottom:1px solid var(--ink);font-size:15px}
 a{color:inherit;text-decoration:none;font-weight:600}
 a:hover{text-decoration:underline;text-underline-offset:4px}
-a:focus-visible{outline:3px solid #2158ac;outline-offset:5px}
+:focus-visible{outline:3px solid #2158ac;outline-offset:5px}
 .back{display:flex;align-items:center;gap:12px}
 .back svg{width:20px;height:20px}
 .external:after{content:' ↗';white-space:pre}
@@ -56,6 +56,43 @@ li a:hover{text-decoration-color:var(--ink)}
 .repo:after{content:'↗';font-size:22px;line-height:1}
 .repo:hover{text-decoration:none;color:#205d94}
 footer{font-size:14px;border-top:1px solid var(--ink);padding:22px 0 34px;flex-wrap:wrap;gap:12px}
+#demo{display:block}
+#demo[hidden],#hub[hidden]{display:none}
+#demo h2{max-width:none}
+.demo-head,.demo-actions,.demo-mode{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.demo-head{justify-content:space-between;margin-bottom:18px}
+.demo-mode{gap:4px}
+#demo button{font-family:inherit;font-size:14px;font-weight:600;min-height:42px;border-radius:28px;border:1px solid #a2a5a5;color:var(--ink);background:transparent;padding:10px 16px;cursor:pointer}
+#demo button:hover{border-color:var(--ink)}
+#demo button[aria-pressed=true],#demo #edit{background:var(--ink);color:white;border-color:var(--ink)}
+#demo button:disabled{opacity:.5;cursor:default}
+#demo #offline[aria-pressed=true]{background:#973a1b;border-color:#973a1b}
+.transfer{background:#e4eff8;border-radius:12px;padding:28px clamp(15px,4vw,56px);margin:18px 0 20px}
+.nodes{position:relative;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.nodes:before{content:"";border-top:2px dashed #5b819f;position:absolute;left:8%;right:8%;top:50%}
+.node{position:relative;display:grid;flex:0 0 27%;text-align:center;justify-items:center;gap:5px;background:#fffefa;border:1px solid #aec3d6;border-radius:10px;padding:20px 5px 15px}
+.node svg{display:block;width:58px;height:47px}
+.node strong{font-size:18px;letter-spacing:-.03em}
+.node output{font:14px Consolas,monospace;color:#265b86}
+#hub{background:#8ecaff}
+.node.away{background:#e2e1df;color:#645247;border-style:dashed}
+.node.away output{color:#80391a}
+.packet{position:absolute;top:50%;width:32px;height:40px;margin:-20px 0 0 -16px;pointer-events:none;filter:drop-shadow(1px 3px 1px #0002)}
+#progress{width:100%;display:block;margin:22px 0 9px;height:6px;accent-color:#215d97}
+#demo-state{font-size:16px;color:#21374a;min-height:1.5em}
+.demo-actions label{display:flex;align-items:center;gap:8px;font-size:15px}
+.demo-actions #reset{margin-left:auto}
+#demo .caption{font-size:14px;margin-top:16px}
+.guide-links{grid-column:1/-1;display:flex;align-items:center;flex-wrap:wrap;gap:6px 21px;padding-top:14px;font-size:14px}
+@media(max-width:620px){
+ .node{flex-basis:29%;padding:13px 1px;min-width:0}
+ .node svg{width:38px;height:32px}
+ .node strong{font-size:13px}.node output{font-size:11px}
+ .transfer{padding:18px 9px}.nodes{gap:0}
+ #demo button{font-size:13px;padding:8px 12px}
+ .demo-actions{gap:8px}.demo-actions #reset{margin:0}
+ #demo-state{min-height:3.8em;font-size:14px}
+}
 @media(max-width:880px){
  .intro,.section{grid-template-columns:1fr;gap:28px;padding:32px 0}
  .intro p{max-width:52ch}
@@ -115,6 +152,41 @@ footer{font-size:14px;border-top:1px solid var(--ink);padding:22px 0 34px;flex-w
    </g>
   </svg>
  </section>
+ <section class="section" id="demo" hidden aria-labelledby="demo-title">
+  <div class="demo-head">
+   <h2 id="demo-title">Follow a file</h2>
+   <div class="demo-mode" role="group" aria-label="Transfer route">
+    <button type="button" id="direct" aria-pressed="true">Peer to peer</button>
+    <button type="button" id="central" aria-pressed="false">Via server</button>
+   </div>
+  </div>
+  <p>Edit <strong>setlist.txt</strong> on the laptop. Take the desktop offline and try both routes to see where the latest copy waits.</p>
+  <div class="transfer">
+   <div class="nodes">
+    <div class="node" id="laptop">
+     <svg aria-hidden="true" viewBox="0 0 64 52"><rect x="7" y="4" width="50" height="36" rx="4" fill="currentColor"/><path fill="#8ecaff" d="M11 8h42v28H11z"/><path fill="currentColor" d="M6 42h52l5 5v2H1v-2Z"/><path d="M25 20h14m-14 5h10" stroke="#1c1c1b" stroke-width="2"/></svg>
+     <strong>Laptop</strong><output id="local-version" aria-label="Laptop revision"></output>
+    </div>
+    <div class="node" id="hub" hidden>
+     <svg aria-hidden="true" viewBox="0 0 64 52" fill="currentColor"><rect x="7" y="4" width="50" height="20" rx="4"/><rect x="7" y="28" width="50" height="20" rx="4"/><g fill="#8ecaff"><circle cx="16" cy="14" r="3"/><circle cx="16" cy="38" r="3"/></g><path d="M27 14h21M27 38h21" stroke="white" stroke-width="3"/></svg>
+     <strong>Server</strong><output id="hub-version" aria-label="Server revision"></output>
+    </div>
+    <div class="node" id="desktop">
+     <svg aria-hidden="true" viewBox="0 0 64 52" fill="currentColor"><rect x="3" y="3" width="58" height="36" rx="4"/><path d="M26 39h12v6h10v4H16v-4h10z"/><path fill="#8ecaff" d="M7 7h50v28H7z"/><path d="M24 21l5 6 12-12" stroke="currentColor" stroke-width="3" fill="none"/></svg>
+     <strong>Desktop</strong><output id="remote-version" aria-label="Desktop revision"></output>
+    </div>
+    <svg class="packet" id="packet" aria-hidden="true" viewBox="0 0 32 40"><path d="M2 1h18l10 10v28H2Z" fill="#fe632e" stroke="#1c1c1b" stroke-width="2"/><path d="M19 2v10h10M8 21h16M8 28h11" fill="none" stroke="#1c1c1b" stroke-width="2"/></svg>
+   </div>
+   <progress id="progress" max="1" value="1" aria-label="Simulated transfer"></progress>
+   <p role="status" id="demo-state"></p>
+  </div>
+  <div class="demo-actions">
+   <button type="button" id="edit">Edit on laptop</button>
+   <button type="button" id="offline" aria-pressed="false">Take desktop offline</button>
+   <button type="button" id="reset">Reset</button>
+  </div>
+  <p class="caption">This simulation uses sample revisions in your browser. It never reads your files or connects to a device. Switching routes starts a fresh example.</p>
+ </section>
  <section id="modes" class="section">
   <h2>Which setup fits?</h2>
   <div class="modes">
@@ -141,15 +213,81 @@ footer{font-size:14px;border-top:1px solid var(--ink);padding:22px 0 34px;flex-w
   </ol>
  </section>
  <section id="docs" class="section">
-  <h2>Documentation</h2>
+  <div><h2>HSYNC ecosystem</h2><p style="margin-top:15px">Desktop controls the client. The client watches your folder and exchanges changes directly or through the optional server. Client and server share code from Common.</p></div>
   <div>
    <a class="repo" href="https://github.com/fantuz/hsync-desktop/blob/main/docs/sync-basics.md">Desktop<span>Start, stop and monitor transfers</span></a>
    <a class="repo" href="https://github.com/fantuz/hsync-client/blob/main/docs/examples.md">Client<span>Examples for one-way copies and two-way sync</span></a>
    <a class="repo" href="https://github.com/fantuz/hsync-server">Server<span>Manage accounts, permissions and buckets</span></a>
    <a class="repo" href="https://github.com/fantuz/hsync-common">Common<span>Shared formats, compression and exclusion rules</span></a>
+   <div class="guide-links"><a class="external" href="https://github.com/fantuz/hsync-desktop">Desktop source</a><a class="external" href="https://github.com/fantuz/hsync-client">Client source</a></div>
   </div>
  </section>
 </main>
 <footer><p>Guide to the fantuz forks of <a href="https://github.com/albertsdk/hsync">HSYNC by albertsdk</a>.</p><a href="../">Back to Browser Studio ↑</a></footer>
+<script>
+(() => {
+ const el = id => document.getElementById(id);
+ const demo = el('demo'), packet = el('packet'), progress = el('progress');
+ demo.hidden = false;
+ const start = document.querySelector('.start');
+ start.href = '#demo';
+ start.firstChild.textContent = 'Try a sync ';
+ let server = false, offline = false, local = 1, remote = 1, hub = 1, frame = 0;
+ function show() {
+   el('hub').hidden = !server;
+   el('direct').setAttribute('aria-pressed', !server);
+   el('central').setAttribute('aria-pressed', server);
+   el('offline').setAttribute('aria-pressed', offline);
+   el('offline').textContent = offline ? 'Reconnect desktop' : 'Take desktop offline';
+   el('desktop').classList.toggle('away', offline);
+   el('local-version').value = 'v' + local;
+   el('hub-version').value = 'v' + hub;
+   el('remote-version').value = (offline ? 'Offline · ' : '') + 'v' + remote;
+ }
+ function stop() {
+   cancelAnimationFrame(frame);
+   packet.style.display = 'none';
+   el('edit').disabled = false;
+ }
+ function sync() {
+   stop();
+   show();
+   const upload = server && hub < local;
+   progress.value = remote === local ? 1 : server && !upload ? .5 : 0;
+   if (remote === local || (offline && !upload)) {
+     el('demo-state').textContent = remote === local
+       ? (offline ? 'Desktop offline. Edit the laptop copy to queue a change.' : 'All copies match at revision ' + local + '.')
+       : (server ? 'The server holds the latest copy. Reconnect the desktop to download it.' : 'The laptop must wait for the desktop to reconnect.');
+     return;
+   }
+   el('edit').disabled = true;
+   el('demo-state').textContent = upload ? 'Uploading the new revision to the server…' :
+     server ? 'The desktop is downloading from the server…' : 'Sending the file directly to the desktop…';
+   const begin = performance.now(), delay = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 1450;
+   packet.style.display = delay ? 'block' : 'none';
+   const from = el(server && !upload ? 'hub' : 'laptop'), to = el(upload ? 'hub' : 'desktop');
+   function tick(now) {
+     const t = delay ? Math.min(1, Math.max(0, (now - begin) / delay)) : 1;
+     const a = from.offsetLeft + from.offsetWidth / 2, b = to.offsetLeft + to.offsetWidth / 2;
+     packet.style.left = (a + (b-a)*t) + 'px';
+     progress.value = server ? ((upload ? 0 : 1) + t) / 2 : t;
+     if (t < 1) frame = requestAnimationFrame(tick);
+     else {
+       if (upload) hub = local;
+       else remote = local;
+       sync();
+     }
+   }
+   frame = requestAnimationFrame(tick);
+ }
+ function reset() { local = remote = hub = 1; sync(); }
+ el('edit').onclick = () => { local++; sync(); };
+ el('offline').onclick = () => { offline = !offline; sync(); };
+ el('direct').onclick = () => { if (server) {server = false; reset();} };
+ el('central').onclick = () => { if (!server) {server = true; reset();} };
+ el('reset').onclick = () => { offline = false; reset(); };
+ sync();
+})();
+</script>
 </body>
 </html>
